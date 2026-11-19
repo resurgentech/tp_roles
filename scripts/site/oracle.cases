@@ -1,7 +1,7 @@
 # test-vm-oracle.sh's cases (the harness: telepatch/scripts/harness/test-vm-oracle.sh).
 # case|ansible playbook|run name|vars file|extra vars|state users|roles|preseed|wrapper play name
 #
-# One role of ansible_labtwo_2's labtwo.yml per case, run as the test
+# One role of the Ansible repo per case, run as the test
 # companion's playbook of the same name (crates/tp-roles-base-test); see
 # oracle-checks.sh. The vars files are the companion's (vars/<role>.toml).
 # hashicorp_packer: the tp side's vars file names the same login user as the
@@ -9,7 +9,7 @@
 # Ansible vm_server is not run: its port is a rewrite, see the pre-seed).
 # cuda: small lists (no driver, so no `restart host`; one package from the
 # archive) keep the run short; the tp side sets the same in its vars file.
-systemd_time|playbooks/tp_labtwo_systemd_time.yml|systemd_time|crates/tp-roles-base-test/vars/systemd_time.toml|{"iana_tz":"America/Los_Angeles"}||systemd_time||labtwo, systemd_time
-root_user|playbooks/tp_labtwo_root_user.yml|root_user|crates/tp-roles-base-test/vars/root_user.toml|{}||root_user||labtwo, root_user
-hashicorp_packer|playbooks/tp_labtwo_hashicorp_packer.yml|hashicorp_packer|crates/tp-roles-base-test/vars/hashicorp_packer.toml|{"admin_users":["bot"]}||hashicorp_packer|scripts/oracle-preseed/hashicorp_packer.sh|labtwo, hashicorp_packer
-cuda|playbooks/tp_labtwo_cuda.yml|cuda|crates/tp-roles-base-test/vars/cuda.toml|{"nvidia_driver_packages":[],"cuda_packages":["nvtop"]}||cuda|scripts/oracle-preseed/cuda.sh|labtwo, cuda
+systemd_time|playbooks/tp_roles_systemd_time.yml|systemd_time|crates/tp-roles-base-test/vars/systemd_time.toml|{"iana_tz":"America/Los_Angeles"}||systemd_time||systemd_time
+root_user|playbooks/tp_roles_root_user.yml|root_user|crates/tp-roles-base-test/vars/root_user.toml|{}||root_user||root_user
+hashicorp_packer|playbooks/tp_roles_hashicorp_packer.yml|hashicorp_packer|crates/tp-roles-base-test/vars/hashicorp_packer.toml|{"admin_users":["bot"]}||hashicorp_packer|scripts/oracle-preseed/hashicorp_packer.sh|hashicorp_packer
+cuda|playbooks/tp_roles_cuda.yml|cuda|crates/tp-roles-base-test/vars/cuda.toml|{"nvidia_driver_packages":[],"cuda_packages":["nvtop"]}||cuda|scripts/oracle-preseed/cuda.sh|cuda

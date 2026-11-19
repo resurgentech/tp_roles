@@ -1,15 +1,15 @@
 //! `hashicorp_packer`: `packer` from HashiCorp's apt repository, and the
 //! admin users in `kvm` and `libvirt`. Port of
 //! `roles/hashicorp_packer/tasks/{main,per_user}.yml` of the ansible repo at
-//! 79d1ca1 (identical in `ansible_labtwo_2`). Applied by `labtwo.yml`'s
-//! `servers` / `storage_servers` play, after `vm_server` (`playbooks/labtwo.yml`),
+//! 79d1ca1. Applied by the
+//! `servers` / `storage_servers` play of a site's playbook, after `vm_server`,
 //! and nowhere else. Role vars: `admin_users` (`HashicorpPackerVars`,
 //! at the end of this file).
 //!
 //! Gate: the Debian family only. The YAML is apt only (it dearmors a key into
 //! `/etc/apt/trusted.gpg.d`, writes a `.list` file and calls `apt`), so on
 //! any other family the role does nothing, as the YAML would fail there
-//! (the labtwo fleet is Ubuntu). No op, and this comment line says why.
+//! (the lab's fleet is Ubuntu). No op, and this comment line says why.
 //!
 //! The port, in order:
 //!
@@ -61,16 +61,16 @@
 //! - A key already in `trusted.gpg.d` was never refreshed or checked; and
 //!   the key was trusted for every repo (above).
 //!
-//! Equivalence: VM oracle `ubuntu2404 labtwo_hashicorp_packer`
-//! (`admin_users = ["bot"]` on both sides: `vars/labtwo_hashicorp_packer.toml`
+//! Equivalence: VM oracle `ubuntu2404 hashicorp_packer`
+//! (`admin_users = ["bot"]` on both sides: `crates/tp-roles-base-test/vars/hashicorp_packer.toml`
 //! for telepatch, `--extra-vars` for Ansible). Both VMs are pre-seeded with
 //! the `vm_server` port's Debian packages
-//! (`scripts/oracle-preseed/labtwo_hashicorp_packer.sh`), which create the
+//! (`scripts/oracle-preseed/hashicorp_packer.sh`), which create the
 //! `libvirt` group; the Ansible side runs `hashicorp_packer` alone, because
 //! the Ansible `vm_server` installs much more than its port (ansible, ruby,
 //! ...) and would put `vm_server`'s rewrite into this diff. The telepatch side
 //! runs the test playbook, `vm_server` then `hashicorp_packer`. Intended
-//! differences, declared in `tests/oracle/intended/labtwo_hashicorp_packer.txt`:
+//! differences, declared in `tests/oracle/intended/hashicorp_packer.txt`:
 //! the `apt sources` section, where Ansible has the one-line `hashicorp.list`
 //! and telepatch the deb822 `hashicorp.sources`. Passed 2026-11-15 (T154):
 //! packages and the `groups` section (`kvm: bot`, `libvirt: bot`) equal, the

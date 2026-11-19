@@ -3,14 +3,14 @@
 #   scripts/check-conversion.sh              check conversion/
 #   scripts/check-conversion.sh --self-test  the originals check on fixtures
 # Env (the self-test's seams): CONV_DIR (default conversion), ANSIBLE2_DIR
-# (default ../ansible_labtwo_2, the sibling checkout the second source was
-# taken from; optional).
+# (default empty: a checkout the second source was taken from, when one is
+# to be compared).
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 CONV_DIR=${CONV_DIR:-conversion}
-ANSIBLE2_DIR=${ANSIBLE2_DIR:-../ansible_labtwo_2}
+ANSIBLE2_DIR=${ANSIBLE2_DIR:-}
 
 fail=0
 note() { echo "check-conversion: $*" >&2; fail=1; }
@@ -31,7 +31,7 @@ tree_hash() {
 #                                          the source above it
 #   tree-equal: <dir> <64 hex>           the dir's tree hash (see tree_hash),
 #                                          which is also that of the same dir
-#                                          in ../ansible_labtwo_2 when present
+#                                          in $ANSIBLE2_DIR when set
 # Every listed file must exist and match; every file under conversion/ansible/
 # must be listed.
 check_originals() {
@@ -58,7 +58,7 @@ check_originals() {
             got=$(tree_hash "$root/$dir")
             [[ $got == "$want" ]] || note "tree-equal: $root/$dir is $got, SOURCE says $want"
             # the sibling checkout is optional (a clone without it still checks)
-            if [[ -d $ANSIBLE2_DIR/$dir ]]; then
+            if [[ -n $ANSIBLE2_DIR && -d $ANSIBLE2_DIR/$dir ]]; then
                 got=$(tree_hash "$ANSIBLE2_DIR/$dir")
                 [[ $got == "$want" ]] || note "tree-equal: $ANSIBLE2_DIR/$dir is $got, SOURCE says $want"
             fi
@@ -89,7 +89,7 @@ check_originals() {
 
 # --- the originals section's self-test ----------------------------------------
 # Fixtures in a scratch dir, through the CONV_DIR and ANSIBLE2_DIR seams; the
-# real conversion/ and ../ansible_labtwo_2 are never read.
+# real conversion/ is never read.
 self_test() {
     local t fails=0
     t=$(mktemp -d)

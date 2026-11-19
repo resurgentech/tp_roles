@@ -1,7 +1,7 @@
-//! One test playbook per role, named after the role. `scripts/test-vm.sh`
-//! and the VM oracle run them (`tp-roles-base run <role>`). They are not in
+//! One test playbook per role, named after the role. telepatch's
+//! `scripts/harness/test-vm.sh` and the VM oracle run them (`tp-roles-base run <role>`). They are not in
 //! any YAML: the four that had Ansible cases (`cuda`, `root_user`,
-//! `hashicorp_packer`, `systemd_time`) were `labtwo_<role>` in `tp_basic`.
+//! `hashicorp_packer`, `systemd_time`) were `<site>_<role>` in a site's repo.
 
 use telepatch::{Host, Playbook, PlaybookFuture, TraceError};
 use tp_roles_base::admin_users::admin_users;

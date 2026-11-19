@@ -1,12 +1,12 @@
 //! `cuda`: NVIDIA's CUDA apt repository, the driver and CUDA packages, the
 //! NVIDIA container toolkit pinned from its own flat apt repository, and the
 //! `PATH` entry. Port of `roles/cuda/{tasks,handlers,templates,vars}` of the
-//! ansible repo at 79d1ca1 (identical in `ansible_labtwo_2`). Applied by
-//! `labtwo.yml`'s last play (`playbooks/labtwo.yml`, group `gpu_servers`) and
+//! ansible repo at 79d1ca1. Applied by
+//! the last play of a site's playbook (group `gpu_servers`) and
 //! nowhere else. Role vars: `CudaVars` (at the end of this file), named as
 //! `roles/cuda/vars/main.yml` names them.
 //!
-//! Gate: Ubuntu and Pop!_OS 24.04 and later, as `maasfix` (the YAML's
+//! Gate: Ubuntu and Pop!_OS 24.04 and later (the YAML's
 //! `ubuntu2404_based`, widened to "and later" by Q-L10-4). Ubuntu 22.04 is
 //! deprecated (user ruling, 2026-11-14): the `ubuntu2204_based` branches of
 //! `vars/main.yml` are dropped. Every other distro does nothing: the vendor
@@ -81,7 +81,7 @@
 //!    restarts only when a toolkit package changed. The gpu host is also in
 //!    `servers`, so `docker` has installed the daemon by then (the oracle
 //!    pre-seeds `docker.io` on both sides, `scripts/oracle-preseed/
-//!    labtwo_cuda.sh`).
+//!    cuda.sh`).
 //! 8. `/etc/profile.d/cuda.sh` (`main.yml:25-28`) from the askama template
 //!    `templates/cuda_profile.sh`, `0644 root:root`: `CUDA_HOME`, `PATH` and
 //!    `LD_LIBRARY_PATH` for `cuda_install_path`. The template's bytes are the
@@ -118,13 +118,13 @@
 //! - The architecture: the vendor's `$(ARCH)` is kept, and the key is
 //!   scoped by `Signed-By`.
 //!
-//! Equivalence: VM oracle `ubuntu2404 labtwo_cuda` (`OC_ROLES=cuda`, the
+//! Equivalence: VM oracle `ubuntu2404 cuda` (`OC_ROLES=cuda`, the
 //! docker pre-seed, small lists on both sides: `nvidia_driver_packages = []`
 //! and `cuda_packages = ["nvtop"]`, as `-e` overrides for Ansible and
-//! `vars/labtwo_cuda.toml` for telepatch). Packages (the keyring, `nvtop`,
+//! `crates/tp-roles-base-test/vars/cuda.toml` for telepatch). Packages (the keyring, `nvtop`,
 //! the four toolkit packages at `1.19.0-1`) and `profile.d` (equal sha256)
 //! are equal. Intended differences, declared in
-//! `tests/oracle/intended/labtwo_cuda.txt`: the `apt sources` section, where
+//! `tests/oracle/intended/cuda.txt`: the `apt sources` section, where
 //! Ansible has the one-line `nvidia-container-toolkit.list` and telepatch the
 //! deb822 `nvidia-container-toolkit.sources`; the `cuda-keyring` package's
 //! own `cuda-ubuntu2404-x86_64.list` is on both sides. Passed 2026-11-15

@@ -1,7 +1,6 @@
 //! `root_user`: root's ssh directory and two lines of `/etc/sudoers`. Port of
-//! `roles/root_user/tasks/main.yml` of the ansible repo at 79d1ca1 (identical
-//! in `ansible_labtwo_2`). Applied by `labtwo.yml`'s `servers` /
-//! `storage_servers` play, second after `admin_users` (`playbooks/labtwo.yml`),
+//! `roles/root_user/tasks/main.yml` of the ansible repo at 79d1ca1. Applied by the `servers` /
+//! `storage_servers` play of a site's playbook, second after `admin_users`,
 //! and nowhere else. Role vars: none (the YAML reads `default_password`, in
 //! the dropped task below).
 //!
@@ -21,7 +20,7 @@
 //!    2). On a host whose sudoers carries `#includedir` (the RedHat family)
 //!    the line is rewritten once to the `@` spelling, which the sudo of every
 //!    supported RedHat release (1.9.x) reads, and is equal on the next run.
-//!    A host Ansible already doubled (the veritech hosts: line 57
+//!    A host Ansible already doubled (the lab's hosts: line 57
 //!    `@includedir /etc/sudoers.d`, line 58 `#includedir /etc/sudoers.d`)
 //!    converges to one `@includedir` line, the other match deleted (T166);
 //!    `.line_re` would have rewritten only the last and left two equal
@@ -76,11 +75,11 @@
 //!   reloads sshd, so an edit that did take effect applies only at the next
 //!   sshd start.
 //!
-//! Equivalence: VM oracle `ubuntu2404 labtwo_root_user`, run on its own
+//! Equivalence: VM oracle `ubuntu2404 root_user`, run on its own
 //! (`OC_ROLES=root_user`). The oracle's `sudoers` section captures the
 //! includedir and `secure_path` lines of `/etc/sudoers`, its `sshd` section
 //! `sshd -T` `permitrootlogin` and `passwordauthentication`. Intended
-//! differences, declared in `tests/oracle/intended/labtwo_root_user.txt`:
+//! differences, declared in `tests/oracle/intended/root_user.txt`:
 //! the Ansible side appends a duplicate `#includedir`; it writes the YAML's
 //! `secure_path` where telepatch keeps Ubuntu's stock line; and `sshd -T`
 //! gives `permitrootlogin yes` on the Ansible side (its appended main-file
@@ -124,5 +123,5 @@ pub async fn root_user<V>(h: &Host<V>) -> Result<(), TraceError> {
     Ok(())
 }
 
-// Intended differences: see tests/oracle/intended/labtwo_root_user.txt.
+// Intended differences: see tests/oracle/intended/root_user.txt.
 // Open choices: none. secure_path takes admin_users' line (module comment).

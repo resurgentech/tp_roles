@@ -20,7 +20,7 @@
 //! user, 2026-11-04: "we should always be porting the intent"): the four
 //! bugs of the YAML are fixed here, each at its line. What the Docker/VM
 //! oracle then sees of bugs 1 and 2 is declared as intended differences,
-//! with the bug named, in `tests/oracle/intended/dev_desktop_kept.txt`.
+//! with the bug named, in `tests/oracle/intended/dev_desktop_kept.txt` (tp_basic's file).
 //! The oracle compares what the host holds afterwards: `/etc/sudoers`
 //! lines (`includedir`, `secure_path`), `getent passwd`, `id -nG`,
 //! `passwd -S` (the status letter, never the hash), `~/.ssh` mode and
@@ -172,7 +172,7 @@ pub async fn admin_users<V>(h: &Host<V>, vars: &AdminUsersVars) -> Result<(), Tr
     // valid, so nothing broke). `INCLUDEDIR_RE` matches either spelling,
     // so a stock Debian-family or Arch host is unchanged and the EL
     // family's `#includedir` is rewritten once, never doubled. A host
-    // Ansible already doubled (the veritech hosts carry exactly the lines
+    // Ansible already doubled (the lab's hosts carry exactly the lines
     // 57/58 above) converges to one `@includedir` line: `.line_re_unique`
     // sets the last match and deletes the others, where `.line_re` would
     // rewrite only the last and leave two equal lines (T166). Deletion is

@@ -92,7 +92,7 @@ fn binary_lists_every_role_playbook() {
 
 #[test]
 fn systemd_time_zone_defaults_to_los_angeles_and_loads_from_a_section() {
-    // `group_vars/all` of ansible_labtwo_2: iana_tz
+    // `group_vars/all` of a site's Ansible inventory: iana_tz
     assert_eq!(Vars::default().systemd_time.iana_tz, "America/Los_Angeles");
     let v: Vars = load("v", "[systemd_time]\niana_tz = \"Europe/Berlin\"\n", "").unwrap();
     assert_eq!(v.systemd_time.iana_tz, "Europe/Berlin");
@@ -139,7 +139,7 @@ fn cuda_vars_default_to_the_ubuntu_2404_values_and_follow_the_top_level_keys() {
 }
 
 /// The oracle case's vars file: the same small lists as the Ansible side's
-/// `-e` overrides (scripts/test-vm-oracle.sh, case cuda).
+/// `-e` overrides (telepatch's scripts/harness/test-vm-oracle.sh, case cuda).
 #[test]
 fn cuda_vars_are_the_small_lists_and_nothing_else() {
     let v = shipped("cuda").cuda;

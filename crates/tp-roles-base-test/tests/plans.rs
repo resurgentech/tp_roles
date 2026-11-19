@@ -2,7 +2,7 @@
 //! each run as its own test playbook (`src/playbooks.rs`) on all 13 images.
 //! The four roles that had Ansible cases (`cuda`, `root_user`,
 //! `hashicorp_packer`, `systemd_time`) keep the snapshots they had in
-//! `tp_basic` as `labtwo_<role>`; the other eleven are new.
+//! `tp_basic` under a site's name for the role; the other eleven are new.
 
 use tp_roles_base_test::{playbooks, vars::Vars};
 
@@ -305,7 +305,7 @@ fn libvirt_want(text: &str) -> String {
     one.to_string()
 }
 
-/// `vm_server` (T54): the packages per family (see `src/roles/vm_server.rs`), the
+/// `vm_server` (T54): the packages per family (see `crates/tp-roles-base/src/vm_server.rs`), the
 /// Debian family on `qemu-system-x86` (never the virtual `qemu-kvm`).
 #[test]
 fn vm_server_packages_per_family() {
@@ -463,7 +463,7 @@ fn rust_kernel_libclang_on_every_family() {
     }
 }
 /// T144: src_repos is the `distro_repos` primitive, with no `sh!`. On
-/// Ubuntu it first removes the old labtwo role's `ubuntu-src.sources`, a
+/// Ubuntu it first removes the old site role's `ubuntu-src.sources`, a
 /// deb-src-only copy of `ubuntu.sources`; on Debian there is no such file.
 #[test]
 fn src_repos_is_the_distro_repos_op() {
@@ -609,7 +609,7 @@ fn root_user_makes_ssh_dir_and_two_validated_sudoers_edits() {
             "{d}: {text}"
         );
         // admin_users' per-distro line, not the YAML's (FOREMAN, T153): the
-        // two roles edit the same line and must agree, or a full labtwo run
+        // two roles edit the same line and must agree, or a full site run
         // flips it back and forth.
         assert!(
             !text.contains(

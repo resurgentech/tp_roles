@@ -1,7 +1,6 @@
 //! `systemd_time`: set the host's time zone. Port of
-//! `roles/systemd_time/tasks/main.yml` of the ansible repo at 79d1ca1
-//! (identical in `ansible_labtwo_2`). Applied by `labtwo.yml`'s
-//! `servers`/`storage_servers` play and nowhere else.
+//! `roles/systemd_time/tasks/main.yml` of the ansible repo at 79d1ca1. Applied by the
+//! `servers`/`storage_servers` play of a site's playbook and nowhere else.
 //!
 //! The YAML reads the zone (`timedatectl show --property=Timezone --value`,
 //! `changed_when: false`) and, when it differs from `iana_tz`, runs
@@ -28,7 +27,7 @@
 //! no branch. Root only, like the op; the play runs as root through `h`.
 //!
 //! Var: `iana_tz`, `America/Los_Angeles` (`group_vars/all` of
-//! `ansible_labtwo_2`; the 79d1ca1 mirror has no such key, so the role did
+//! a site's Ansible inventory; the 79d1ca1 repo has no such key, so the role did
 //! not run there). It lives in `SystemdTimeVars` (at the end of this file).
 //!
 //! `#TODO set ntp?` (`tasks/main.yml:13`) is the YAML's own note that the
@@ -36,7 +35,7 @@
 //! no host this role reaches has been found to need it, and there is no ruling
 //! on which service (`systemd-timesyncd`, chrony) or which servers.
 //!
-//! Equivalence: VM oracle `ubuntu2404 labtwo_systemd_time`
+//! Equivalence: VM oracle `ubuntu2404 systemd_time`
 //! (`OC_EXTRA={"iana_tz":"America/Los_Angeles"}` on the Ansible side,
 //! `vars/container.toml` on the telepatch side). The cloud image starts in
 //! `Etc/UTC`, both sides end with `/etc/localtime` resolving to
@@ -73,7 +72,7 @@ pub async fn systemd_time<V>(h: &Host<V>, vars: &SystemdTimeVars) -> Result<(), 
 #[serde(deny_unknown_fields, default)]
 pub struct SystemdTimeVars {
     /// The host's time zone, an IANA name (`group_vars/all` of
-    /// `ansible_labtwo_2`: `America/Los_Angeles`).
+    /// a site's Ansible inventory: `America/Los_Angeles`).
     pub iana_tz: String,
 }
 

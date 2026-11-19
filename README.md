@@ -4,8 +4,8 @@ Shared machine-setup roles for [telepatch](https://github.com/resurgentech/telep
 the base roles that the playbooks of a site (such as `../tp_basic`) import.
 telepatch is the engine, this is a library of roles for it, a site is the
 playbooks that list them in order. The roles were ported from the
-[ansible](https://github.com/resurgentech/ansible) repo (and, for the labtwo
-ones, `ansible_labtwo_2`).
+[ansible](https://github.com/resurgentech/ansible) repo, at the commit
+in `conversion/SOURCE`.
 
 ## What is in it
 
@@ -93,7 +93,7 @@ just test-vm-oracle ubuntu2404 hashicorp_packer
 just test-vm-oracle ubuntu2404 cuda
 ```
 
-Each case is one role of the labtwo playbook. The harness writes a wrapper
+Each case is one role of the Ansible repo. The harness writes a wrapper
 playbook into its export of the Ansible checkout (hosts `all`, the role), and
 the telepatch side runs the companion's test playbook of the same name with
 the case's vars file (`crates/tp-roles-base-test/vars/<role>.toml`). The

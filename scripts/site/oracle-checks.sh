@@ -5,7 +5,7 @@
 # self-test live in the harness. What is here: the expectations of this site's
 # cases, their wrapper playbooks and their pre-seed scripts.
 #
-# One case per role of ansible_labtwo_2's labtwo.yml that the library holds
+# One case per role of the Ansible repo that the library holds
 # (systemd_time, root_user, hashicorp_packer, cuda), the case name lowercase
 # because a machine name allows only lowercase letters, digits and -. The run name is the test
 # companion's playbook of the same name (crates/tp-roles-base-test); its binary
@@ -21,10 +21,10 @@ selftest_roles() {
     local v=crates/tp-roles-base-test/vars
     # case -> "playbook|tp|vars|roles|preseed" (extra is checked below)
     local -A expect=(
-        [systemd_time]="playbooks/tp_labtwo_systemd_time.yml|systemd_time|$v/systemd_time.toml|systemd_time|"
-        [root_user]="playbooks/tp_labtwo_root_user.yml|root_user|$v/root_user.toml|root_user|"
-        [hashicorp_packer]="playbooks/tp_labtwo_hashicorp_packer.yml|hashicorp_packer|$v/hashicorp_packer.toml|hashicorp_packer|scripts/oracle-preseed/hashicorp_packer.sh"
-        [cuda]="playbooks/tp_labtwo_cuda.yml|cuda|$v/cuda.toml|cuda|scripts/oracle-preseed/cuda.sh"
+        [systemd_time]="playbooks/tp_roles_systemd_time.yml|systemd_time|$v/systemd_time.toml|systemd_time|"
+        [root_user]="playbooks/tp_roles_root_user.yml|root_user|$v/root_user.toml|root_user|"
+        [hashicorp_packer]="playbooks/tp_roles_hashicorp_packer.yml|hashicorp_packer|$v/hashicorp_packer.toml|hashicorp_packer|scripts/oracle-preseed/hashicorp_packer.sh"
+        [cuda]="playbooks/tp_roles_cuda.yml|cuda|$v/cuda.toml|cuda|scripts/oracle-preseed/cuda.sh"
     )
     for c in "${!expect[@]}"; do
         got=$(oracle_config "$c" && echo "$OC_PLAYBOOK|$OC_TP|$OC_VARS|$OC_ROLES|$OC_PRESEED")
@@ -48,10 +48,10 @@ selftest_roles() {
     grep -qx 'nvidia_driver_packages = \[\]' "$ROOT/$v/cuda.toml" && grep -qx 'cuda_packages = \["nvtop"\]' "$ROOT/$v/cuda.toml" \
         || { echo "FAIL cuda vars file lacks the small lists"; fails=1; }
     # the cases that stay in tp_basic are not here, nor roles without a case yet
-    for c in labtwo_cuda dev_base dev_desktop_kept maasfix h11ssl_reboot_fix src_repos zsh; do
+    for c in old_cuda site_base site_desktop_kept other_fix other_reboot_fix src_repos zsh; do
         if (oracle_config "$c") >/dev/null 2>&1; then echo "FAIL oracle_config accepted $c"; fails=1; fi
     done
-    echo "ok   oracle_config refuses the old labtwo_ names, tp_basic's cases and unknown cases"
+    echo "ok   oracle_config refuses old prefixed names, tp_basic's cases and unknown cases"
 
     # wrapper playbooks: hosts all, remote_user root, the role, the play named as in the original
     mkdir -p "$t/wrap"
@@ -59,7 +59,7 @@ selftest_roles() {
         oracle_config "$c"
         write_role_playbook "$t/wrap/$c.yml" "$OC_PLAYNAME" $OC_ROLES
         want=$(printf '%s\n' '---' "$WRAP_COMMENT" \
-            "- name: labtwo, ${OC_ROLES##* }" '  hosts: all' '  remote_user: root' '  roles:'
+            "- name: ${OC_ROLES##* }" '  hosts: all' '  remote_user: root' '  roles:'
             for role in $OC_ROLES; do echo "    - $role"; done)
         if [[ $(cat "$t/wrap/$c.yml") == "$want" ]]; then echo "ok   wrapper playbook $c"
         else echo "FAIL wrapper playbook $c:"; sed 's/^/     | /' "$t/wrap/$c.yml"; fails=1; fi
