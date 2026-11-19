@@ -1,0 +1,3 @@
+# Oracle case root_user: the role's defaults. admin_users is the default,
+# written out so the VM's login user is plain (the oracle runs as root).
+admin_users = ["root"]

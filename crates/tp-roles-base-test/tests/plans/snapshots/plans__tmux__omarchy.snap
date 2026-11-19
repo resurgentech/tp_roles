@@ -1,0 +1,21 @@
+---
+source: crates/tp-roles-base-test/tests/plans.rs
+expression: text
+---
+host omarchy (os: Arch/Arch rolling)
+blocking reads: 0
+
+window 1 (final)
+role tmux
+  #1 pkg as shell:root reads [] writes [pkg:tmux, pkg:tmuxp] post [pkg:tmux=Installed, pkg:tmuxp=Installed]
+      | rc=0; changed=0; installed=()
+      | tp_want=('tmux' 'tmuxp')
+      | tp_missing=()
+      | for tp_n in "${tp_want[@]}"; do
+      |   if [ -z "$(pacman -T "$tp_n" 2>/dev/null)" ] || [ -n "$(pacman -Qqg "$tp_n" 2>/dev/null)" ]; then :; else tp_missing+=("$tp_n"); fi
+      | done
+      | if [ "${#tp_missing[@]}" -gt 0 ]; then
+      |   pacman -S --needed --noconfirm "${tp_missing[@]}"
+      |   rc=$?
+      |   if [ "$rc" -eq 0 ]; then changed=1; installed=("${tp_missing[@]}"); fi
+      | fi

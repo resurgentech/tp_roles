@@ -1,0 +1,22 @@
+[package]
+name = "tp-roles-base-test"
+version.workspace = true
+edition.workspace = true
+license = "MIT"
+description = "Test companion of tp-roles-base: its test Vars, one test playbook per role, plan snapshots"
+publish = false
+
+[[bin]]
+name = "tp-roles-base"
+path = "src/main.rs"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+tp-roles-base = { path = "../tp-roles-base" }
+telepatch.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+insta.workspace = true

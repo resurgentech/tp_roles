@@ -1,0 +1,21 @@
+---
+source: crates/tp-roles-base-test/tests/plans.rs
+expression: text
+---
+host omarchy (os: Arch/Arch rolling)
+blocking reads: 0
+
+window 1 (final)
+role kernel_build
+  #1 pkg as shell:root reads [] writes [pkg:bc, pkg:devtools, pkg:pacman-contrib, pkg:pahole, pkg:rust, pkg:rust-bindgen, pkg:rust-src] post [pkg:bc=Installed, pkg:devtools=Installed, pkg:pacman-contrib=Installed, pkg:pahole=Installed, pkg:rust=Installed, pkg:rust-bindgen=Installed, pkg:rust-src=Installed]
+      | rc=0; changed=0; installed=()
+      | tp_want=('devtools' 'pacman-contrib' 'bc' 'pahole' 'rust' 'rust-bindgen' 'rust-src')
+      | tp_missing=()
+      | for tp_n in "${tp_want[@]}"; do
+      |   if [ -z "$(pacman -T "$tp_n" 2>/dev/null)" ] || [ -n "$(pacman -Qqg "$tp_n" 2>/dev/null)" ]; then :; else tp_missing+=("$tp_n"); fi
+      | done
+      | if [ "${#tp_missing[@]}" -gt 0 ]; then
+      |   pacman -S --needed --noconfirm "${tp_missing[@]}"
+      |   rc=$?
+      |   if [ "$rc" -eq 0 ]; then changed=1; installed=("${tp_missing[@]}"); fi
+      | fi

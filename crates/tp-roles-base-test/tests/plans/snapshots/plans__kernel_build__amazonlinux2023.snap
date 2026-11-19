@@ -1,0 +1,24 @@
+---
+source: crates/tp-roles-base-test/tests/plans.rs
+expression: text
+---
+host amazonlinux2023 (os: RedHat/Amazon 2023)
+blocking reads: 0
+
+window 1 (final)
+role kernel_build
+  #1 pkg as shell:root reads [] writes [pkg:audit-libs-devel, pkg:binutils-devel, pkg:bpftool, pkg:dwarves, pkg:elfutils-devel, pkg:elfutils-libelf-devel, pkg:libbpf-devel, pkg:libcap-devel, pkg:libcap-ng-devel, pkg:libmnl-devel, pkg:ncurses-devel, pkg:newt-devel, pkg:numactl-devel, pkg:openssl-devel, pkg:pciutils-devel, pkg:perl(ExtUtils::Embed), pkg:perl-Carp, pkg:perl-devel, pkg:perl-generators, pkg:perl-interpreter, pkg:python3-sphinx, pkg:rpm-build, pkg:rpmdevtools, pkg:xz-devel, pkg:zlib-devel] post [pkg:audit-libs-devel=Installed, pkg:binutils-devel=Installed, pkg:bpftool=Installed, pkg:dwarves=Installed, pkg:elfutils-devel=Installed, pkg:elfutils-libelf-devel=Installed, pkg:libbpf-devel=Installed, pkg:libcap-devel=Installed, pkg:libcap-ng-devel=Installed, pkg:libmnl-devel=Installed, pkg:ncurses-devel=Installed, pkg:newt-devel=Installed, pkg:numactl-devel=Installed, pkg:openssl-devel=Installed, pkg:pciutils-devel=Installed, pkg:perl(ExtUtils::Embed)=Installed, pkg:perl-Carp=Installed, pkg:perl-devel=Installed, pkg:perl-generators=Installed, pkg:perl-interpreter=Installed, pkg:python3-sphinx=Installed, pkg:rpm-build=Installed, pkg:rpmdevtools=Installed, pkg:xz-devel=Installed, pkg:zlib-devel=Installed]
+      | rc=0; changed=0; installed=()
+      | tp_want=('rpmdevtools' 'rpm-build' 'audit-libs-devel' 'binutils-devel' 'elfutils-devel' 'elfutils-libelf-devel' 'libcap-devel' 'ncurses-devel' 'newt-devel' 'numactl-devel' 'openssl-devel' 'pciutils-devel' 'xz-devel' 'zlib-devel' 'perl-interpreter' 'perl-devel' 'perl-generators' 'perl-Carp' 'perl(ExtUtils::Embed)' 'python3-sphinx' 'dwarves' 'libbpf-devel' 'libcap-ng-devel' 'libmnl-devel' 'bpftool')
+      | tp_missing=()
+      | for tp_n in "${tp_want[@]}"; do
+      |   case "$tp_n" in
+      |     @*) dnf group list --installed 2>/dev/null | grep -qF -- "${tp_n#@}" || tp_missing+=("$tp_n");;
+      |     *) rpm -q --whatprovides "$tp_n" >/dev/null 2>&1 || tp_missing+=("$tp_n");;
+      |   esac
+      | done
+      | if [ "${#tp_missing[@]}" -gt 0 ]; then
+      |   dnf install -y "${tp_missing[@]}"
+      |   rc=$?
+      |   if [ "$rc" -eq 0 ]; then changed=1; installed=("${tp_missing[@]}"); fi
+      | fi

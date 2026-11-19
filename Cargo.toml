@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/tp-roles-base", "crates/tp-roles-base-test"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+telepatch = { git = "https://github.com/resurgentech/telepatch.git", branch = "main" }
+askama = "0.16.1"
+serde = { version = "1", features = ["derive"] }
+insta = "1"
+
+# Local work builds against the sibling checkout; drop this block (or
+# `cargo build` without it) to build from the pushed telepatch. A site that
+# depends on this workspace carries the same block, so the site and the
+# library resolve to ONE telepatch crate (two would make two `Host` types).
+[patch."https://github.com/resurgentech/telepatch.git"]
+telepatch = { path = "../telepatch/crates/telepatch" }
+telepatch-macros = { path = "../telepatch/crates/telepatch-macros" }
+
+[profile.release]
+strip = true

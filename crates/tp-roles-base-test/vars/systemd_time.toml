@@ -1,0 +1,4 @@
+# Oracle case systemd_time: the role's defaults (the time zone is the Ansible
+# side's `--extra-vars` iana_tz, as oracle.cases has it). admin_users is the
+# default, written out so the VM's login user is plain (the oracle runs as root).
+admin_users = ["root"]
