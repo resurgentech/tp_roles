@@ -7,7 +7,7 @@
 #
 # One case per role of ansible_labtwo_2's labtwo.yml that the library holds
 # (systemd_time, root_user, hashicorp_packer, cuda), the case name lowercase
-# because the VM name allows only tp-[a-z0-9-]+. The run name is the test
+# because a machine name allows only lowercase letters, digits and -. The run name is the test
 # companion's playbook of the same name (crates/tp-roles-base-test); its binary
 # is build/tp-roles-base (`just musl`). The vars files are the companion's
 # (crates/tp-roles-base-test/vars/<role>.toml: cuda's small lists,
@@ -29,10 +29,10 @@ selftest_roles() {
     for c in "${!expect[@]}"; do
         got=$(oracle_config "$c" && echo "$OC_PLAYBOOK|$OC_TP|$OC_VARS|$OC_ROLES|$OC_PRESEED")
         if [[ $got == "${expect[$c]}" ]]; then echo "ok   oracle_config $c"; else echo "FAIL oracle_config $c -> '$got'"; fails=1; fi
-        # the VM names of both sides pass vm.sh's guard (lowercase, no `_`)
+        # the machine names of both sides pass the harness's name check (lowercase, no `_`)
         for side in ansible telepatch; do
-            got=$(vm_name_for "$c" "$side" 20261114t051210z)
-            vm_name_ok "$got" || { echo "FAIL vm name '$got' refused by vm_name_ok"; fails=1; }
+            got=$(machine_name_for "$c" "$side" 20261114t051210z)
+            machine_name_ok "$got" || { echo "FAIL machine name '$got' refused by machine_name_ok"; fails=1; }
         done
     done
     got=$(oracle_config systemd_time && echo "$OC_EXTRA")
