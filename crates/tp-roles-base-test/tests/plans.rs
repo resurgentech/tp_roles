@@ -467,25 +467,24 @@ fn rust_kernel_libclang_on_every_family() {
 /// deb-src-only copy of `ubuntu.sources`; on Debian there is no such file.
 #[test]
 fn src_repos_is_the_distro_repos_op() {
-    for (d, path, legacy) in [
-        ("ubuntu2404", "/etc/apt/sources.list.d/ubuntu.sources", true),
-        ("ubuntu2604", "/etc/apt/sources.list.d/ubuntu.sources", true),
-        ("debian12", "/etc/apt/sources.list.d/debian.sources", false),
-        ("debian13", "/etc/apt/sources.list.d/debian.sources", false),
+    for (d, path) in [
+        ("ubuntu2404", "/etc/apt/sources.list.d/ubuntu.sources"),
+        ("ubuntu2604", "/etc/apt/sources.list.d/ubuntu.sources"),
+        ("debian12", "/etc/apt/sources.list.d/debian.sources"),
+        ("debian13", "/etc/apt/sources.list.d/debian.sources"),
     ] {
         let text = plan("src_repos", d);
         let role = role_section(&text, "src_repos");
         assert!(!role.contains(" sh as "), "{d}: {role}");
         assert!(!text.contains("src_repos.rs"), "{d}: a sh! warning");
-        let op = role
-            .find("distro_repos")
-            .unwrap_or_else(|| panic!("{d}: no distro_repos op: {role}"));
+        assert!(
+            role.contains("distro_repos"),
+            "{d}: no distro_repos op: {role}"
+        );
         assert!(role.contains(&format!("file:{path}")), "{d}: {role}");
-        let old = role.find("file:/etc/apt/sources.list.d/ubuntu-src.sources");
-        assert_eq!(old.is_some(), legacy, "{d}: {role}");
-        if let Some(o) = old {
-            assert!(o < op, "{d}: the removal runs first: {role}");
-        }
+        // the old lab copy's ubuntu-src.sources is the private site's to
+        // remove (T191), not the library's
+        assert!(!role.contains("ubuntu-src.sources"), "{d}: {role}");
     }
     for d in ["fedora43", "arch"] {
         let text = plan("src_repos", d);

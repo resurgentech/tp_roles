@@ -22,7 +22,7 @@ crates/tp-roles-base-test/        the test companion (publish = false), bin `tp-
 conversion/SOURCE                 the ansible repo and commit the ports were made from; a role being ported keeps its YAML and understanding doc in conversion/ until it lands
 scripts/check-conversion.sh       verifies conversion/ against SOURCE (and runs `tp check-understanding` on its docs)
 scripts/site/                     this repo's config for the shared test harness (../telepatch/scripts/harness): site.sh, run.sh, oracle.cases, oracle-checks.sh
-scripts/oracle-preseed/           per-case pre-seed scripts for the VM oracle (cuda, hashicorp_packer; src_repos is ready, not a case yet)
+scripts/oracle-preseed/           per-case pre-seed scripts for the VM oracle (cuda, hashicorp_packer)
 tests/oracle/intended/            intended differences of the oracle cases, one <case>.txt each
 ```
 
@@ -104,8 +104,7 @@ A case may have a pre-seed, `scripts/oracle-preseed/<case>.sh`, run as root
 on both VMs before the pre-state capture: `cuda` installs `docker.io` (the
 Ansible handler restarts docker), `hashicorp_packer` installs `vm_server`'s
 packages (the Ansible `vm_server` is not run; its port is a rewrite, so the
-pre-seed stands in for its groups). `src_repos.sh` (an `ubuntu-src.sources`)
-is ready for the src_repos case, which is not accepted yet. `cuda` overrides
+pre-seed stands in for its groups). `cuda` overrides
 the package lists to a small one on both sides (no driver, so no reboot; one
 package from the archive).
 

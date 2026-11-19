@@ -25,15 +25,6 @@
 //! so the next apt op refreshes the cache, as the YAML's
 //! `SOURCES_CHANGED` did; the original is backed up before the rewrite.
 //!
-//! Converging the old labtwo result: the labtwo copy of this role
-//! (`ansible_labtwo_2/roles/src_repos/tasks/apt_sources_list_d.yml:3-15`)
-//! wrote `/etc/apt/sources.list.d/ubuntu-src.sources`, a second copy of
-//! `ubuntu.sources` with `Types: deb-src` only. With deb-src now on
-//! `ubuntu.sources` itself, that copy makes apt warn that every source is
-//! configured multiple times, on every update. So on Ubuntu the role
-//! removes it first (the user's 2026-11-14 ruling: the role converges those
-//! hosts; nothing is done by hand).
-//!
 //! The deb822 format is current: apt's `sources.list(5)` says the one-line
 //! format "is deprecated and may eventually be removed, but not before
 //! 2029", and Ubuntu 24.04 made `ubuntu.sources` the default. Ubuntu's
@@ -75,19 +66,12 @@
 use telepatch::facts::os::Distro;
 use telepatch::{Host, TraceError, role};
 
-/// The old labtwo role's deb-src-only copy of `ubuntu.sources`.
-const LEGACY_SRC: &str = "/etc/apt/sources.list.d/ubuntu-src.sources";
-
 #[role]
 pub async fn src_repos<V>(h: &Host<V>) -> Result<(), TraceError> {
     // main.yml:4-15. `debian_based` (`inventories/group_vars/all:6`) tests
     // the distribution. Nothing runs elsewhere.
     if !matches!(h.os.distro, Distro::Debian | Distro::Ubuntu | Distro::PopOs) {
         return Ok(());
-    }
-    // Converge the old labtwo result before the edit (module comment).
-    if h.os.distro == Distro::Ubuntu {
-        h.file(LEGACY_SRC).absent();
     }
     // apt_sources_deb822.yml:7-22: deb-src on the distro's own sources, and
     // the cache refresh the next apt op runs because the file's key is
@@ -99,6 +83,5 @@ pub async fn src_repos<V>(h: &Host<V>) -> Result<(), TraceError> {
 }
 
 // Intended differences: third-party `.sources` files keep their types (the
-// YAML's sed gave them deb-src too); the old labtwo `ubuntu-src.sources` is
-// removed. Neither is visible to the oracle's images, which hold only the
-// distro's file. Open choices: none.
+// YAML's sed gave them deb-src too). Not visible to the oracle's images,
+// which hold only the distro's file. Open choices: none.

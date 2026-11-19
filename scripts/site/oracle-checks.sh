@@ -14,7 +14,7 @@
 # hashicorp_packer's login user, the others the role's defaults). Pre-seed
 # scripts (scripts/oracle-preseed/<case>.sh) run as root on both VMs before the
 # pre-state capture: cuda docker.io, hashicorp_packer vm_server's packages (for
-# its groups). src_repos has a pre-seed but is not a case yet (T158).
+# its groups).
 
 selftest_roles() {
     local t=$1 fails=0 got c role want side
@@ -72,7 +72,7 @@ selftest_roles() {
     local r=$t/seed-root bin=$t/seed-bin
     mkdir -p "$r/etc/apt/sources.list.d" "$bin"
     printf '%s\n' '#!/bin/sh' 'echo "apt-get $*" >>"$APT_LOG"' >"$bin/apt-get"; chmod +x "$bin/apt-get"
-    for c in cuda src_repos hashicorp_packer; do
+    for c in cuda hashicorp_packer; do
         sh -n "$ROOT/scripts/oracle-preseed/$c.sh" || { echo "FAIL $c pre-seed does not parse"; fails=1; }
     done
     : >"$t/apt.log"
@@ -83,9 +83,6 @@ selftest_roles() {
     PATH=$bin:$PATH APT_LOG=$t/apt.log PRESEED_ROOT=$r sh "$ROOT/scripts/oracle-preseed/hashicorp_packer.sh" >/dev/null
     if grep -qE '^apt-get .*install .*libvirt-daemon-system' "$t/apt.log"; then echo "ok   hashicorp_packer pre-seed installs vm_server's packages"
     else echo "FAIL hashicorp_packer pre-seed: apt-get calls: $(cat "$t/apt.log")"; fails=1; fi
-    PRESEED_ROOT=$r sh "$ROOT/scripts/oracle-preseed/src_repos.sh" >/dev/null
-    if grep -q '^Types: deb-src' "$r/etc/apt/sources.list.d/ubuntu-src.sources"
-    then echo "ok   src_repos pre-seed: ubuntu-src.sources (not yet a case; T158)"; else echo "FAIL src_repos pre-seed"; fails=1; fi
     return $fails
 }
 
