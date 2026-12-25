@@ -7,21 +7,21 @@ lint:
     cargo fmt --all --check
     cargo clippy --workspace --all-targets -- -D warnings
 
-# Build the static x86_64 musl tp-roles-base (the test companion's binary)
-# into build/tp-roles-base and check it is static.
+# build/tp-roles-base, the static binary of the test companion, which the VM
+# oracle reads: `tp build` makes it and prints its path, and this copies that
+# file there, mode 755. It needs `tp`, telepatch's command, on PATH; with
+# none it says how to get one and builds nothing.
+[no-exit-message]
 musl:
     #!/usr/bin/env bash
     set -euo pipefail
-    cargo build --release --target x86_64-unknown-linux-musl --bin tp-roles-base
+    if ! command -v tp >/dev/null 2>&1; then
+        echo "just musl: no tp on PATH. tp is telepatch's command: cargo install --locked --path ../telepatch/crates/tp" >&2
+        exit 1
+    fi
+    bin=$(tp build)
     mkdir -p build
-    cp target/x86_64-unknown-linux-musl/release/tp-roles-base build/tp-roles-base
-    info=$(file -b build/tp-roles-base)
-    echo "file: $info"
-    case "$info" in
-        *"statically linked"*|*"static-pie linked"*) echo "static: yes" ;;
-        *) echo "static: NO" >&2; exit 1 ;;
-    esac
-    build/tp-roles-base list
+    install -m 755 "$bin" build/tp-roles-base
 
 # Verify conversion/ against its recorded provenance (conversion/SOURCE) and
 # check any understanding doc in it. `just check-conversion`

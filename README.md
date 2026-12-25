@@ -46,18 +46,25 @@ now).
 
 ## Build and test
 
-Rust stable, `just`, and the `x86_64-unknown-linux-musl` target.
+Rust stable, `tp`, `just`, and the `x86_64-unknown-linux-musl` target.
 `../telepatch` is a sibling checkout: the workspace patches telepatch to it
 (see `Cargo.toml`), and so does a site that depends on this one, so both
-resolve one telepatch crate.
+resolve one telepatch crate. `tp` is telepatch's command: with telepatch
+checked out beside this repo,
+`cargo install --locked --path ../telepatch/crates/tp` leaves it in cargo's
+bin directory.
 
 ```
 cargo test --workspace      # plan snapshots, per-role focus tests, vars, hacks scan
 just lint                   # rustfmt and clippy, warnings denied
-just musl                   # build/tp-roles-base, static, then `list`
+tp list                     # the test playbooks, one per role
+tp plan tmux --distro rockylinux10   # one role's plan on one distro, nothing applied
 just check-conversion
 just test-oracle-selftest   # the oracle's self-tests: no VM, docker or network
 ```
+
+The test companion is the site here, and `tp` finds it from anywhere in the
+repo.
 
 `cargo test` renders every role's test playbook against every supported
 distro and compares with the snapshots under
@@ -84,7 +91,8 @@ from the same image, one at a time: `ansible-playbook` from this machine
 runs the original role on one, `build/tp-roles-base run --host` runs the
 port on the other, and the two states are diffed by
 `../telepatch/scripts/harness/lib/compare.sh`. Each side runs twice and both
-passes are timed. Build the binary first (`just musl`).
+passes are timed. Build the binary first (`just musl`: the recipe is
+`tp build` and a copy).
 
 ```
 just test-vm-oracle ubuntu2404 systemd_time
