@@ -1,0 +1,45 @@
+[
+  {
+    "why": "hashicorp_packer on the Ubuntu 24.04 VM oracle, 2026-11-15 (both VMs pre-seeded with the vm_server port's packages; Ansible runs hashicorp_packer alone, telepatch vm_server then hashicorp_packer). Confirmed by the run of 2026-11-15 (PASS): these lines are the whole gating diff. The port is crates/tp-roles-base/src/hashicorp_packer.rs. Packages and the login user's groups are equal on both sides (admin_users = [\"bot\"], crates/tp-roles-base-test/vars/hashicorp_packer.toml and the Ansible --extra-vars), so only the `apt sources` section differs (membership is the `groups` section). Ansible writes a one-line legacy /etc/apt/sources.list.d/hashicorp.list with a hard-coded architecture; telepatch removes that file (a stock VM has none) and writes the deb822 hashicorp.sources, with the architecture read on the host and the armored key at /etc/apt/keyrings/hashicorp.asc named in Signed-By (the Ansible side trusts a dearmored key in trusted.gpg.d, which the oracle does not capture).",
+    "adds": [
+      {
+        "section": "apt sources",
+        "line": "-- /etc/apt/sources.list.d/hashicorp.sources"
+      },
+      {
+        "section": "apt sources",
+        "line": "Types: deb"
+      },
+      {
+        "section": "apt sources",
+        "line": "URIs: https://apt.releases.hashicorp.com"
+      },
+      {
+        "section": "apt sources",
+        "line": "Suites: noble"
+      },
+      {
+        "section": "apt sources",
+        "line": "Components: main"
+      },
+      {
+        "section": "apt sources",
+        "line": "Architectures: amd64"
+      },
+      {
+        "section": "apt sources",
+        "line": "Signed-By: /etc/apt/keyrings/hashicorp.asc"
+      }
+    ],
+    "lacks": [
+      {
+        "section": "apt sources",
+        "line": "-- /etc/apt/sources.list.d/hashicorp.list"
+      },
+      {
+        "section": "apt sources",
+        "line": "deb [arch=amd64] https://apt.releases.hashicorp.com noble main"
+      }
+    ]
+  }
+]

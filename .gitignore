@@ -1,3 +1,5 @@
 /target/
 /build/
 /.env
+/tests/machine-provider
+/tests/docker-provider

@@ -1,5 +1,6 @@
-//! One test playbook per role, named after the role. telepatch's
-//! `scripts/harness/test-vm.sh` and the VM oracle run them (`tp-roles-base run <role>`). They are not in
+//! One test playbook per role, named after the role. The companion's binary
+//! runs one as `tp-roles-base run <role>`, and the comparison cases of
+//! `tests/oracle/cases.json` each name one as their site side. They are not in
 //! any YAML: the four that had Ansible cases (`cuda`, `root_user`,
 //! `hashicorp_packer`, `systemd_time`) were `<site>_<role>` in a site's repo.
 

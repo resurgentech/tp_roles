@@ -21,9 +21,9 @@ crates/tp-roles-base-test/        the test companion (publish = false), bin `tp-
   tests/vars.rs, roles_registered.rs, hacks.rs, no_secret_literals.rs
 conversion/SOURCE                 the ansible repo and commit the ports were made from; a role being ported keeps its YAML and understanding doc in conversion/ until it lands
 scripts/check-conversion.sh       verifies conversion/ against SOURCE (and runs `tp check-understanding` on its docs)
-scripts/site/                     this repo's config for the shared test harness (../telepatch/scripts/harness): site.sh, run.sh, oracle.cases, oracle-checks.sh
-scripts/oracle-preseed/           per-case pre-seed scripts for the VM oracle (cuda, hashicorp_packer)
-tests/oracle/intended/            intended differences of the oracle cases, one <case>.txt each
+scripts/oracle-preseed/           pre-seed scripts of the comparison cases (cuda, hashicorp_packer)
+tests/oracle/cases.json           the comparison cases: Ansible against telepatch on fresh machines, one role each
+tests/oracle/intended/            the written-down differences of the cases, one <case>.json each
 ```
 
 The 15 roles: `admin_users`, `cuda`, `dev_common`, `docker`, `golang`,
@@ -63,7 +63,7 @@ just lint                   # rustfmt and clippy, warnings denied
 tp list                     # the test playbooks, one per role
 tp plan tmux --distro rockylinux10   # one role's plan on one distro, nothing applied
 just check-conversion
-just test-oracle-selftest   # the oracle's self-tests: no VM, docker or network
+just test-oracle-selftest   # the self-test of check-conversion.sh: no machine, docker or network
 ```
 
 The test companion is the site here, and `tp` finds it from anywhere in the
@@ -83,62 +83,71 @@ tp-roles-base = { path = "../tp_roles/crates/tp-roles-base" }
 ## Proving the ports
 
 Every ported role is held to the same standard: the original Ansible role
-and the telepatch port must leave a machine in the same state. The
-equivalence runner is the shared harness's `test-vm-oracle.sh`
-(`../telepatch/scripts/harness`), run here with this repo's case table
-(`scripts/site/oracle.cases`) and checks (`scripts/site/oracle-checks.sh`).
-Outputs land under `build/`, gitignored.
+and the telepatch port must leave a machine in the same state. A comparison
+shows it. It builds one fresh machine with Ansible and a second with
+telepatch, captures what each one holds, and says whether the two are the
+same. The comparisons of this repo are the cases of
+`tests/oracle/cases.json`, and `harness-compare`, telepatch's case-file
+runner, runs them.
 
-**Ansible against telepatch on a VM** (`just test-vm-oracle`). Two fresh VMs
-from the same image, one at a time: `ansible-playbook` from this machine
-runs the original role on one, `build/tp-roles-base run --host` runs the
-port on the other, and the two states are diffed by
-`../telepatch/scripts/harness/lib/compare.sh`. Each side runs twice and both
-passes are timed. Build the binary first (`just musl`: the recipe is
-`tp build` and a copy).
+A comparison needs:
+
+- a machine provider at `tests/machine-provider`: a program of yours that
+  hands out a fresh machine at each call. telepatch's README says what a
+  provider is and how to put one in place. The path is gitignored.
+- `ansible-playbook` and `harness-compare` on PATH. telepatch's README says
+  how to get `harness-compare`.
+- a checkout of the Ansible source that has the commit the case file names,
+  named by `TP_ANSIBLE_REPO` in `.env` (`.env.example` shows it). Nothing is
+  fetched, and the checkout is only read.
+- `build/tp-roles-base`, the static binary of the test companion, from
+  `just musl` (the recipe is `tp build` and a copy).
 
 ```
-just test-vm-oracle ubuntu2404 systemd_time
-just test-vm-oracle ubuntu2404 root_user
-just test-vm-oracle ubuntu2404 hashicorp_packer
-just test-vm-oracle ubuntu2404 cuda
+just test-compare               # every case, one after the other
+just test-compare root_user     # one case
 ```
 
-Each case is one role of the Ansible repo. The harness writes a wrapper
-playbook into its export of the Ansible checkout (hosts `all`, the role), and
-the telepatch side runs the companion's test playbook of the same name with
-the case's vars file (`crates/tp-roles-base-test/vars/<role>.toml`). The
-Ansible commit is the one in `conversion/SOURCE` (`ANSIBLE_SHA` overrides),
-read from `../ansible`.
+With no `harness-compare` on PATH, or with `TP_ANSIBLE_REPO` not set, the
+recipe says so in one line and starts nothing. The runner then looks for
+everything else the cases need and says each thing that is missing before
+any machine is up. A run's files land under `target/harness/`, gitignored.
 
-A case may have a pre-seed, `scripts/oracle-preseed/<case>.sh`, run as root
-on both VMs before the pre-state capture: `cuda` installs `docker.io` (the
-Ansible handler restarts docker), `hashicorp_packer` installs `vm_server`'s
-packages (the Ansible `vm_server` is not run; its port is a rewrite, so the
-pre-seed stands in for its groups). `cuda` overrides
-the package lists to a small one on both sides (no driver, so no reboot; one
-package from the archive).
+**A case** is one role of the Ansible source: `systemd_time`, `root_user`,
+`hashicorp_packer` and `cuda`, each on Ubuntu 24.04. It gets two machines,
+one at a time, each with 1 GiB of memory. On the first, `ansible-playbook`
+runs the original role twice, from an export of the commit the case file
+names (the one in `conversion/SOURCE`), through a playbook the runner writes
+from the case's list of roles. On the second, `build/tp-roles-base` runs the
+companion's test playbook of the same name twice, with the case's vars file
+(`crates/tp-roles-base-test/vars/<role>.toml`). What each machine then holds
+is captured as sections of lines (`packages`, `timezone`, `sshd`, `sudoers`,
+`apt sources`, `groups` and more), and the two captures are compared. The
+case prints the answer and then `PASS <case>` or `FAIL <case>: <why>`. A
+case that fails does not stop the next.
 
-`image-state.sh` (the harness's) captures the packages and, for every run,
-the single-file sections `timezone`, `sshd`, `sudoers`, `units`, `grub`,
-`groups` and `profile.d`.
+**Pre-seeds.** A case may have a pre-seed, `scripts/oracle-preseed/<case>.sh`,
+run as root on both machines before anything else: `cuda` installs
+`docker.io` (the Ansible handler restarts docker), `hashicorp_packer`
+installs `vm_server`'s packages (the Ansible `vm_server` is not run; its
+port is a rewrite, so the pre-seed stands in for its groups). `cuda`
+overrides the package lists to a small one on both sides (no driver, so no
+reboot; one package from the archive): extra vars for Ansible, the vars file
+for telepatch.
 
-**Intended differences.** Both sides are compared through `compare_captures`
-(`../telepatch/scripts/harness/lib/compare.sh`). Where telepatch deliberately
-differs from Ansible, `tests/oracle/intended/<case>.txt` (no file means an
-exact match) lists it, one per line: `+<section>|<line>` when telepatch adds
-the line, `-<section>|<line>` when it lacks it; `#` comments and blank lines
-are allowed. The oracle merges the `+` lines into Ansible's capture and
-removes the `-` lines, then runs the usual `diff -u` against telepatch's, so
-a `+` line telepatch lacks still fails, as does a `-` line Ansible never had,
-an unknown section, or any other difference. A line may be limited to some
-distros with a bracketed list right before the sign,
-`[rockylinux9,rockylinux10]-pip|pyaml` (see `tests/oracle/intended/README`).
-Cases here: `root_user.txt`, `hashicorp_packer.txt` and `cuda.txt`;
-`systemd_time` matches exactly.
-
-The cases of `dev_base`, `dev_desktop_kept` and the docker oracle's
-container cases are `../tp_basic`'s.
+**Written-down differences.** Where telepatch deliberately differs from
+Ansible, the file the case names as its `differences`,
+`tests/oracle/intended/<case>.json`, says so; a case with no file must match
+exactly. The file is a JSON list of entries. An entry has a `why`, the
+reason for the difference, and the lines of the capture it covers: `adds`
+for a line telepatch has and Ansible does not, `lacks` for a line telepatch
+lacks, each as `{"section": "sudoers", "line": "<the line>"}`. An entry may
+be limited to some distros with `distros` (see
+`tests/oracle/intended/README`). The lines are applied to Ansible's capture
+before the two are compared, so an `adds` line telepatch lacks still fails,
+as does a `lacks` line Ansible never had, a section the capture does not
+have, or a difference nobody wrote down. Cases here: `root_user.json`,
+`hashicorp_packer.json` and `cuda.json`; `systemd_time` matches exactly.
 
 ## License
 

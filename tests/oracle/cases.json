@@ -1,0 +1,64 @@
+{
+  "ansible_commit": "79d1ca16bfdeb678496986e1d7a0d407b06f4b45",
+  "cases": [
+    {
+      "name": "systemd_time",
+      "playbook": "systemd_time",
+      "vars": "crates/tp-roles-base-test/vars/systemd_time.toml",
+      "ansible": {
+        "roles": ["systemd_time"],
+        "play": "systemd_time"
+      },
+      "inventory_dir": "inventories",
+      "extra_vars": {
+        "iana_tz": "America/Los_Angeles"
+      },
+      "distro": "ubuntu2404"
+    },
+    {
+      "name": "root_user",
+      "playbook": "root_user",
+      "vars": "crates/tp-roles-base-test/vars/root_user.toml",
+      "ansible": {
+        "roles": ["root_user"],
+        "play": "root_user"
+      },
+      "inventory_dir": "inventories",
+      "differences": "tests/oracle/intended/root_user.json",
+      "distro": "ubuntu2404"
+    },
+    {
+      "name": "hashicorp_packer",
+      "playbook": "hashicorp_packer",
+      "vars": "crates/tp-roles-base-test/vars/hashicorp_packer.toml",
+      "ansible": {
+        "roles": ["hashicorp_packer"],
+        "play": "hashicorp_packer"
+      },
+      "inventory_dir": "inventories",
+      "extra_vars": {
+        "admin_users": ["bot"]
+      },
+      "pre_seed": "scripts/oracle-preseed/hashicorp_packer.sh",
+      "differences": "tests/oracle/intended/hashicorp_packer.json",
+      "distro": "ubuntu2404"
+    },
+    {
+      "name": "cuda",
+      "playbook": "cuda",
+      "vars": "crates/tp-roles-base-test/vars/cuda.toml",
+      "ansible": {
+        "roles": ["cuda"],
+        "play": "cuda"
+      },
+      "inventory_dir": "inventories",
+      "extra_vars": {
+        "nvidia_driver_packages": [],
+        "cuda_packages": ["nvtop"]
+      },
+      "pre_seed": "scripts/oracle-preseed/cuda.sh",
+      "differences": "tests/oracle/intended/cuda.json",
+      "distro": "ubuntu2404"
+    }
+  ]
+}
