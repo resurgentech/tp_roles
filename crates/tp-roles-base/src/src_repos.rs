@@ -64,14 +64,14 @@
 //! playbook in this repo targets Pop!_OS with this role today.
 
 use telepatch::facts::os::Distro;
-use telepatch::{Host, TraceError, role};
+use telepatch::{Host, role};
 
 #[role]
-pub async fn src_repos<V>(h: &Host<V>) -> Result<(), TraceError> {
+pub fn src_repos(h: &Host) {
     // main.yml:4-15. `debian_based` (`inventories/group_vars/all:6`) tests
     // the distribution. Nothing runs elsewhere.
     if !matches!(h.os.distro, Distro::Debian | Distro::Ubuntu | Distro::PopOs) {
-        return Ok(());
+        return;
     }
     // apt_sources_deb822.yml:7-22: deb-src on the distro's own sources, and
     // the cache refresh the next apt op runs because the file's key is
@@ -79,7 +79,6 @@ pub async fn src_repos<V>(h: &Host<V>) -> Result<(), TraceError> {
     // its refresh; the op writes a `repo:` key, so no distro pkg op is
     // hoisted across it.
     h.distro_repos().source_packages();
-    Ok(())
 }
 
 // Intended differences: third-party `.sources` files keep their types (the

@@ -89,7 +89,7 @@
 //!   No oracle change on ubuntu2604, where there is one toolchain.
 
 use telepatch::facts::os::{Distro, Family, Os};
-use telepatch::{Host, TraceError, role};
+use telepatch::{Host, role};
 
 use serde::{Deserialize, Serialize};
 
@@ -116,7 +116,7 @@ fn users(vars: &RustKernelVars) -> Vec<String> {
 }
 
 #[role]
-pub async fn rust_kernel<V>(h: &Host<V>, vars: &RustKernelVars) -> Result<(), TraceError> {
+pub fn rust_kernel(h: &Host, vars: &RustKernelVars) {
     // `libclang-dev` is the development metapackage for libclang, which
     // bindgen uses to read the kernel's C. On Debian the `clang` package alone left
     // no `libclang-dev` (observed in `rust_build-ubuntu2604`: `libclang1-21`
@@ -196,7 +196,6 @@ pub async fn rust_kernel<V>(h: &Host<V>, vars: &RustKernelVars) -> Result<(), Tr
         // `bindgen-cli` is never rebuilt, whatever version it is.
         s.pkg(["bindgen-cli"]).cargo().locked();
     }
-    Ok(())
 }
 
 /// `rust_kernel`: the users that get a toolchain.

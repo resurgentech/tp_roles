@@ -30,12 +30,15 @@ The 15 roles: `admin_users`, `cuda`, `dev_common`, `docker`, `golang`,
 `hashicorp_packer`, `kernel_build`, `node`, `root_user`, `rust_build`,
 `rust_kernel`, `src_repos`, `systemd_time`, `tmux`, `vm_server`.
 
-A role is `pub async fn name<V>(h: &Host<V>, vars: &NameVars)`: generic over
-the site's `Vars`, taking its own vars struct as an argument. The library
-depends on telepatch only (plus askama and serde): no aggregate `Vars`, no
-playbook, no role groups. A site holds the aggregate `Vars`, with each role's
-struct in a field named after the role, and calls
-`docker(h, &h.vars.docker).await?`.
+A role is `#[role] pub fn name(h: &Host, vars: &NameVars)`: `&Host` names no
+vars type, so the role takes the host of any site, and it takes its own vars
+struct as an argument. A role that cannot fail has no result type; the four
+whose own code can fail (`cuda`, `docker`, `hashicorp_packer`, `vm_server`)
+return `Result<(), TraceError>`. The library depends on telepatch only (plus
+askama and serde): no aggregate `Vars`, no playbook, no role groups. A site
+holds the aggregate `Vars`, with each role's struct in a field named after
+the role, and calls `rust_build(h, &h.vars.rust_build).await;`, or
+`docker(h, &h.vars.docker).await?;` for a role that returns a `Result`.
 
 Each role carries its understanding as comments: what the original was for,
 which branches were kept, dropped or fixed, and why. The YAML it replaced is
@@ -71,7 +74,7 @@ distro and compares with the snapshots under
 `crates/tp-roles-base-test/tests/plans/snapshots/`, so a change to a role
 shows up as a diff in the plan before anything is applied anywhere.
 
-A site depends on the library by path until the repo is published:
+A site depends on the library by path:
 
 ```
 tp-roles-base = { path = "../tp_roles/crates/tp-roles-base" }

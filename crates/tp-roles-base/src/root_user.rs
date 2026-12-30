@@ -94,7 +94,7 @@
 //! task that never runs (dropped, above). The duplicate include and the sshd
 //! edits are visible to it and declared.
 
-use telepatch::{Host, TraceError, role};
+use telepatch::{Host, role};
 
 use crate::admin_users::{INCLUDEDIR, INCLUDEDIR_RE, secure_path_line};
 
@@ -105,7 +105,7 @@ const VISUDO: &str = "/usr/sbin/visudo -cf %s";
 const SECURE_PATH_RE: &str = r"^Defaults\s*secure_path";
 
 #[role]
-pub async fn root_user<V>(h: &Host<V>) -> Result<(), TraceError> {
+pub fn root_user(h: &Host) {
     // main.yml:20-26.
     h.file("/root/.ssh").dir().mode(0o700).owner("root:root");
     // main.yml:28-34 (`:31-32` spelled with `@`), with admin_users' pair
@@ -120,7 +120,6 @@ pub async fn root_user<V>(h: &Host<V>) -> Result<(), TraceError> {
             .validate(VISUDO);
     }
     // main.yml:44-56: no sshd op, by ruling (module comment).
-    Ok(())
 }
 
 // Intended differences: see tests/oracle/intended/root_user.txt.

@@ -187,7 +187,7 @@ fn keyring_version(url: &str) -> Result<&str, TraceError> {
 }
 
 #[role]
-pub async fn cuda<V>(h: &Host<V>, vars: &CudaVars) -> Result<(), TraceError> {
+pub fn cuda(h: &Host, vars: &CudaVars) -> Result<(), TraceError> {
     // The YAML's `ubuntu2404_based`, widened to "and later" (module comment).
     if !matches!(h.os.distro, Distro::Ubuntu | Distro::PopOs)
         || !h.os.version.major().is_some_and(|m| m >= 24)

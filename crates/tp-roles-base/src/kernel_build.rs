@@ -64,7 +64,7 @@
 //! same base.
 
 use telepatch::facts::os::{Distro, Family, Os};
-use telepatch::{Host, TraceError, role};
+use telepatch::{Host, role};
 
 /// `inventories/group_vars/all:8`. Ubuntu and Pop!_OS.
 fn ubuntu_based(os: &Os) -> bool {
@@ -105,7 +105,7 @@ fn amazonlinux2023_based(os: &Os) -> bool {
 // installs the same packages: the names are already present when this op
 // runs, and the op changes nothing.
 #[role]
-pub async fn kernel_build<V>(h: &Host<V>) -> Result<(), TraceError> {
+pub fn kernel_build(h: &Host) {
     // main.yml:4-30. Dropped branches (debian10, amazonlinux2,
     // debian_long.yml) are not ported (see the module doc).
     if ubuntu_based(&h.os) {
@@ -283,7 +283,6 @@ pub async fn kernel_build<V>(h: &Host<V>) -> Result<(), TraceError> {
             "rust-src",
         ]);
     }
-    Ok(())
 }
 
 // Intended differences: none. This role is a 1:1 port (see the header).

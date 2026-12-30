@@ -14,10 +14,10 @@
 //! directory: b'apt-get'"`; the role worked on the Debian family only.
 
 use telepatch::facts::os::Family;
-use telepatch::{Host, TraceError, role};
+use telepatch::{Host, role};
 
 #[role]
-pub async fn tmux<V>(h: &Host<V>) -> Result<(), TraceError> {
+pub fn tmux(h: &Host) {
     // `tmux` is a distro package on every family. `tmuxp` is one only on
     // the Debian family (Debian 12 1.27.0, Ubuntu 24.04 1.38.0) and Arch
     // (1.76.0, `extra`, so Omarchy too); Fedora, the EL family and Amazon
@@ -38,5 +38,4 @@ pub async fn tmux<V>(h: &Host<V>) -> Result<(), TraceError> {
         Family::Debian | Family::Arch => h.pkg(["tmux", "tmuxp"]),
         _ => h.pkg(["tmux"]),
     };
-    Ok(())
 }

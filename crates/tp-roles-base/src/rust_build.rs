@@ -99,7 +99,7 @@
 //! oracle. Neither is settled by the plan snapshots.
 
 use telepatch::facts::os::{Distro, Family, Os};
-use telepatch::{Host, TraceError, role};
+use telepatch::{Host, role};
 
 use serde::{Deserialize, Serialize};
 
@@ -148,7 +148,7 @@ fn users(vars: &RustBuildVars) -> Vec<String> {
 }
 
 #[role]
-pub async fn rust_build<V>(h: &Host<V>, vars: &RustBuildVars) -> Result<(), TraceError> {
+pub fn rust_build(h: &Host, vars: &RustBuildVars) {
     // One branch per image; an image no flag matches gets none. The apt cache
     // refresh the YAML left to the Dockerfile's `apt-get update` is the
     // engine's, once before the first apt install.
@@ -303,7 +303,6 @@ pub async fn rust_build<V>(h: &Host<V>, vars: &RustBuildVars) -> Result<(), Trac
         // Source: https://doc.rust-lang.org/cargo/commands/cargo-install.html (accessed 2026-10-31)
         s.pkg(["cargo-deb", "cargo-generate-rpm"]).cargo();
     }
-    Ok(())
 }
 
 // Intended differences: none. This file's fixes are not oracle-visible

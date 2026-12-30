@@ -50,17 +50,16 @@
 //! Bugs the oracle cannot see, fixed by the shape of the port: the missing
 //! `tzdata` install (above), and the unquoted `iana_tz` in a shell line.
 
-use telepatch::{Host, TraceError, role};
+use telepatch::{Host, role};
 
 use serde::{Deserialize, Serialize};
 
 #[role]
-pub async fn systemd_time<V>(h: &Host<V>, vars: &SystemdTimeVars) -> Result<(), TraceError> {
+pub fn systemd_time(h: &Host, vars: &SystemdTimeVars) {
     // Implicit in the YAML; see the module comment.
     h.pkg(["tzdata"]);
     // main.yml:3-11, the read and the `set-timezone`, as one guarded op.
     h.timezone(&vars.iana_tz);
-    Ok(())
 }
 
 // Intended differences: none declared. `/etc/timezone` (written by the op on

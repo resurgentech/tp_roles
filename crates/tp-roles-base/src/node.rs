@@ -32,7 +32,7 @@
 //! `stephdewit.nvm`, unpinned, so its behaviour could not be checked
 //! (verdict: mise is the current way in this fleet).
 
-use telepatch::{Host, TraceError, role};
+use telepatch::{Host, role};
 
 /// The intent of `nvm_node_version: lts` (`inventories/group_vars/all:35`) is
 /// a stable Node on every login shell. The call below asks mise for `node`
@@ -51,7 +51,6 @@ use telepatch::{Host, TraceError, role};
 /// -1'` prints the version `lts` resolves to today.
 /// Source: https://mise.jdx.dev/lang/node.html (accessed 2026-11-03)
 #[role]
-pub async fn node<V>(h: &Host<V>) -> Result<(), TraceError> {
+pub fn node(h: &Host) {
     h.pkg(["node"]).mise();
-    Ok(())
 }

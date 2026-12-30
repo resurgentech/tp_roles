@@ -52,7 +52,7 @@
 
 use telepatch::facts::os::{Distro, Family, Os};
 use telepatch::ops::pkg::{InstallerScript, Latest};
-use telepatch::{Host, TraceError, role};
+use telepatch::{Host, role};
 
 /// Amazon Linux is not in this family, although telepatch parses it as
 /// `Family::RedHat`: it has its own task file per release and never takes the
@@ -88,7 +88,7 @@ fn amazonlinux2023_based(os: &Os) -> bool {
 }
 
 #[role]
-pub async fn dev_common<V>(h: &Host<V>) -> Result<(), TraceError> {
+pub fn dev_common(h: &Host) {
     // One branch per image; an image no flag matches gets none.
     if debian_based(&h.os) {
         // `python3-apt` is what Ansible's `apt` module imports on the target;
@@ -420,7 +420,6 @@ pub async fn dev_common<V>(h: &Host<V>) -> Result<(), TraceError> {
     // Source: https://mise.jdx.dev/cli/install.html (accessed 2026-11-03)
     // Source: https://mise.jdx.dev/cli/config/set.html (accessed 2026-11-03)
     h.pkg(["just"]).mise();
-    Ok(())
 }
 
 // Intended differences (what the port does that the Ansible role did not,

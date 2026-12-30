@@ -61,7 +61,7 @@
 //! Source: https://go.dev/doc/toolchain (accessed 2026-11-03)
 
 use telepatch::ops::pkg::{BinaryRelease, Latest, Sum};
-use telepatch::{Host, TraceError, role};
+use telepatch::{Host, role};
 
 /// Intent: any user's login shell runs `go`; Go is the newest stable
 /// release. A `pkg` with a `binary_release` source wanting `Latest`.
@@ -106,7 +106,7 @@ use telepatch::{Host, TraceError, role};
 /// Source: https://go.dev/dl/ (accessed 2026-11-03)
 /// Source: https://go.dev/doc/install (accessed 2026-11-03)
 #[role]
-pub async fn golang<V>(h: &Host<V>) -> Result<(), TraceError> {
+pub fn golang(h: &Host) {
     h.pkg(["go"])
         .binary_release(
             BinaryRelease::new()
@@ -133,5 +133,4 @@ pub async fn golang<V>(h: &Host<V>) -> Result<(), TraceError> {
     h.file("/etc/profile.d/go.sh")
         .content("export PATH=\"$PATH:/usr/local/go/bin\"\n")
         .mode(0o644);
-    Ok(())
 }

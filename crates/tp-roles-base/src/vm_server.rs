@@ -102,7 +102,7 @@ fn kit(os: &Os) -> Result<Kit, TraceError> {
 }
 
 #[role]
-pub async fn vm_server<V>(h: &Host<V>, vars: &VmServerVars) -> Result<(), TraceError> {
+pub fn vm_server(h: &Host, vars: &VmServerVars) -> Result<(), TraceError> {
     // The package sets are the user's decision (2026-11-04) and resolve on
     // every family covered (probed 2026-11-03 in throwaway containers):
     // Ubuntu 24.04 libvirt 10.0.0, `virtinst` 4.1.0, `bridge-utils` 1.7.1;

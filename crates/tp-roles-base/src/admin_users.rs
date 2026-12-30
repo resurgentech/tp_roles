@@ -59,7 +59,7 @@
 //! the directory, which is why the include line below is not optional.
 
 use telepatch::facts::os::{Distro, Family, Os};
-use telepatch::{Host, TraceError, role};
+use telepatch::{Host, role};
 
 use serde::{Deserialize, Serialize};
 use telepatch::Secret;
@@ -160,7 +160,7 @@ pub(crate) fn secure_path_line(os: &Os) -> Option<&'static str> {
 }
 
 #[role]
-pub async fn admin_users<V>(h: &Host<V>, vars: &AdminUsersVars) -> Result<(), TraceError> {
+pub fn admin_users(h: &Host, vars: &AdminUsersVars) {
     // `main.yml:3-9`. sudo reads `/etc/sudoers.d` only through this
     // directive. `@includedir` is the current spelling (sudo >= 1.9.1;
     // every supported sudo is, sudo-rs on Ubuntu 26.04 included) and Ansible's
@@ -248,7 +248,6 @@ pub async fn admin_users<V>(h: &Host<V>, vars: &AdminUsersVars) -> Result<(), Tr
             .owner("root:root")
             .validate(VISUDO);
     }
-    Ok(())
 }
 
 /// `admin_users`.

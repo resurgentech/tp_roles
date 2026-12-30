@@ -124,7 +124,7 @@ pub fn check_distro(os: &Os) -> Result<(), TraceError> {
 }
 
 #[role]
-pub async fn docker<V>(h: &Host<V>, vars: &DockerVars) -> Result<(), TraceError> {
+pub fn docker(h: &Host, vars: &DockerVars) -> Result<(), TraceError> {
     let src = source(&h.os)?;
     match &src {
         Source::Apt { path } => {

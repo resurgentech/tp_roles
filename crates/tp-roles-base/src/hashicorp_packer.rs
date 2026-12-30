@@ -93,10 +93,7 @@ const LEGACY_KEY: &str = "/etc/apt/trusted.gpg.d/hashicorp.gpg";
 const BASE: &str = "https://apt.releases.hashicorp.com";
 
 #[role]
-pub async fn hashicorp_packer<V>(
-    h: &Host<V>,
-    vars: &HashicorpPackerVars,
-) -> Result<(), TraceError> {
+pub fn hashicorp_packer(h: &Host, vars: &HashicorpPackerVars) -> Result<(), TraceError> {
     // The YAML is apt only; other families get no op.
     if h.os.family != Family::Debian {
         return Ok(());
